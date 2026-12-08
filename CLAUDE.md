@@ -9,8 +9,9 @@ Swift 6 package: in-process git (libgit2 + libssh2 + OpenSSL, ssh only) for iOS 
     KAIYOUGIT_LOCAL_XCFRAMEWORK=build/CLibGit2.xcframework xcodebuild test -scheme KaiyouGit -destination 'platform=iOS Simulator,name=<an iPad simulator>'
     swiftformat --lint . && swiftlint lint --strict
     bash Scripts/test-check-notices.sh && bash Scripts/test-release-scripts.sh
+    Scripts/install-git-hooks.sh     # once per clone: the public-tree pre-commit check
 
-The variable must be a path relative to the package root. Without it the package does not resolve before a release exists (`Package.swift` holds a placeholder `url:` and `checksum:`).
+The variable must be a path relative to the package root. Without it the package uses the released `CLibGit2.xcframework` that `Package.swift`'s `url:` and `checksum:` name (v0.1.0 today), not your local build.
 
 ## Rules that are easy to break
 
@@ -30,4 +31,4 @@ The variable must be a path relative to the package root. Without it the package
 ## Releasing and the public tree
 
 - Releases come only from `.github/workflows/release.yml` (dry run first). Never edit the `url:` and `checksum:` lines of `Package.swift` by hand.
-- Keep the tree free of private names, personal paths, device identifiers and key material. `THIRD_PARTY_NOTICES.md` holds upstream licence texts verbatim: do not edit them.
+- Keep the tree free of private names, personal paths, device identifiers and key material (`Scripts/pre-commit.sh` blocks personal paths, your user name, UDIDs, private keys and common tokens; private names it cannot know). `THIRD_PARTY_NOTICES.md` holds upstream licence texts verbatim: do not edit them.
